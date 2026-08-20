@@ -52,14 +52,35 @@ class DependencyTracker(rootProject: Project, logger: Logger?) : Serializable {
         result
     }
 
-    fun findAllDependents(projectPath: ProjectPath, logger: Logger? = null): Set<ProjectPath> {
-        logger?.info("finding dependents of $projectPath")
+    fun findAllDependents(
+        projectPath: ProjectPath,
+        excludedModules: Set<String> = emptySet(),
+        logger: Logger? = null
+    ): Set<ProjectPath> {
+        logger?.info("finding dependents of $projectPath with exclude modules:${excludedModules.joinToString(",")}")
         val result = mutableSetOf<ProjectPath>()
-        fun addAllDependents(projectPath: ProjectPath) {
-            if (result.add(projectPath)) {
-                dependentList[projectPath]?.forEach(::addAllDependents)
+
+        fun isExcluded(path: ProjectPath): Boolean {
+            val rawPath = path.path
+            val shortName = rawPath.substringAfterLast(':')
+            return excludedModules.contains(rawPath) ||
+                    excludedModules.contains(shortName) ||
+                    excludedModules.any { rawPath.matches(it.toRegex()) }
+        }
+
+        fun addAllDependents(currentPath: ProjectPath) {
+            // If currentPath is an excluded module (and not the root changed module),
+            // stop traversal and do NOT traverse its dependents.
+            if (currentPath != projectPath && isExcluded(currentPath)) {
+                logger?.info("Stopping traversal at excluded boundary: ${currentPath.path}")
+                return
+            }
+
+            if (result.add(currentPath)) {
+                dependentList[currentPath]?.forEach(::addAllDependents)
             }
         }
+
         addAllDependents(projectPath)
         logger?.info("dependents of $projectPath is $result")
         // the project isn't a dependent of itself

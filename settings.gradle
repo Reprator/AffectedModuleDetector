@@ -1,1 +1,13 @@
+pluginManagement {
+    repositories {
+        mavenLocal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+    }
+}
+
 include ':affectedmoduledetector'

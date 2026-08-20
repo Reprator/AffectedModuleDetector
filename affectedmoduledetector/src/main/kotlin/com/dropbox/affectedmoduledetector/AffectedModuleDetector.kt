@@ -591,7 +591,7 @@ class AffectedModuleDetectorImpl(
      */
     private fun findDependentProjects(): Set<ProjectPath> {
         return changedProjects.flatMap { path ->
-            dependencyTracker.findAllDependents(path, logger)
+            dependencyTracker.findAllDependents(path, config.excludedModules.toSet(), logger)
         }.toSet()
     }
 

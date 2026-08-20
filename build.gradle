@@ -32,7 +32,7 @@ allprojects {
             // sonatypeHost = "CENTRAL_PORTAL"
             publishToMavenCentral()
 
-            signAllPublications()
+           // signAllPublications()
         }
     }
 }
